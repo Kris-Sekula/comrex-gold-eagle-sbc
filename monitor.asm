@@ -1,9 +1,11 @@
-; Gold Eagle Monitor v2 - 2716 at 0000, RAM 1000-1FFF, RX 6000, TX 7000,
+; Gold Eagle Monitor v5 - 2716 at 0000, RAM 1000-1FFF, RX 6000, TX 7000,
 ; status 8000 (TBRE=D2), 1200 baud. RX interrupt (IM1) ring buffer 1E00,
 ; head 1F00 tail 1F01, stack top 2000.
 ; Commands: D<addr> dump 256, E<addr> enter hex bytes separated by space,
-; '.' ends enter, G<addr> go. Example: E1000 AA BB .  then D1000
-; Hand-assembled by build-monitor-v4.py; not yet bench-tested.
+; '.' or CR ends enter, G<addr> go, T RAM test, ? command list.
+; Example: E1000 AA BB .  then D1000
+; Hand-assembled by build-monitor.py. v3 bench-proven; v4 CR-enter and
+; v5 banner/? help not yet bench-tested.
         ORG 0000h
         DI
         LD SP,2000h
@@ -25,6 +27,8 @@ prompt: CALL crlf
         CALL putc
         CALL getc
         CALL putc
+        CP '?'
+        JR Z,help
         AND 0DFh
         CP 'D'
         JR Z,dump
@@ -32,7 +36,12 @@ prompt: CALL crlf
         JR Z,enter
         CP 'G'
         JR Z,go
+        CP 'T'
+        JR Z,test
         JR prompt
+help:   LD HL,helpmsg
+        CALL puts
+        JP prompt
 ; (handler at 0038h, RETN at 0066h - see builder)
 dump:   CALL gethex4
         LD B,16
@@ -76,6 +85,32 @@ eloop:  CALL getc       ; peek first char of each byte
 edone:  JP prompt
 go:     CALL gethex4
         JP (HL)
+test:   LD DE,0         ; error count
+        LD A,0AAh
+        LD (1F02h),A
+        CALL tpass
+        LD A,55h
+        LD (1F02h),A
+        CALL tpass
+        CALL crlf
+        LD A,D
+        CALL puthex
+        LD A,E
+        CALL puthex
+        JP prompt
+tpass:  LD HL,1000h
+        LD BC,0E00h
+tloop:  LD A,(1F02h)
+        LD (HL),A
+        CP (HL)
+        JR Z,tok
+        INC DE
+tok:    INC HL
+        DEC BC
+        LD A,B
+        OR C
+        JR NZ,tloop
+        RET
 getc:   PUSH HL
 gwait:  LD A,(1F01h)
         LD L,A
@@ -146,5 +181,11 @@ gethex4: CALL gethex2
         CALL gethex2
         LD L,A
         RET
-msg:    DB 0Dh,0Ah,"GOLD EAGLE MONITOR",0Dh,0Ah
-        DB "D=addr dump E=addr enter .=end G=addr go",0Dh,0Ah,0
+msg:    DB 0Dh,0Ah,"GOLD EAGLE MONITOR V5",0Dh,0Ah
+        DB "github.com/Kris-Sekula/comrex-gold-eagle-sbc",0Dh,0Ah
+        DB "type ? for commands",0Dh,0Ah,0
+helpmsg: DB 0Dh,0Ah,"D<addr> dump 256 bytes",0Dh,0Ah
+        DB "E<addr> enter hex bytes, . or CR ends",0Dh,0Ah
+        DB "G<addr> go",0Dh,0Ah
+        DB "T RAM test 1000-1DFF",0Dh,0Ah
+        DB "? this list",0Dh,0Ah,0

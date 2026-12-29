@@ -13,7 +13,8 @@ e(0x21,0,0); fix.append(('abs',len(code)-2,'msg')); call('puts'); jp('prompt')
 code+=b'\xFF'*(0x38-len(code))
 L('handler'); e(0xF5,0xE5,0xC5,0x3A,0x00,0x60,0x47,0x3A,0x00,0x1F,0x6F,0x26,0x1E,0x70,0x3C,0x32,0x00,0x1F,0xC1,0xE1,0xF1,0xFB,0xED,0x4D)
 code+=b'\xFF'*(0x66-len(code)); e(0xED,0x45)
-L('prompt'); call('crlf'); e(0x3E,0x3E); call('putc'); call('getc'); call('putc'); e(0xE6,0xDF,0xFE,0x44); jr(0x28,'dump'); e(0xFE,0x45); jr(0x28,'enter'); e(0xFE,0x47); jr(0x28,'go'); e(0xFE,0x54); jr(0x28,'test'); jr(0x18,'prompt')
+L('prompt'); call('crlf'); e(0x3E,0x3E); call('putc'); call('getc'); call('putc'); e(0xFE,0x3F); jr(0x28,'help'); e(0xE6,0xDF,0xFE,0x44); jr(0x28,'dump'); e(0xFE,0x45); jr(0x28,'enter'); e(0xFE,0x47); jr(0x28,'go'); e(0xFE,0x54); jr(0x28,'test'); jr(0x18,'prompt')
+L('help'); e(0x21,0,0); fix.append(('abs',len(code)-2,'helpmsg')); call('puts'); jp('prompt')
 L('dump'); call('gethex4'); e(0x06,0x10)
 L('dline'); call('crlf'); e(0x7C); call('puthex'); e(0x7D); call('puthex'); e(0x3E,0x20); call('putc'); e(0x0E,0x10)
 L('dbyte'); e(0x7E); call('puthex'); e(0x3E,0x20); call('putc'); e(0x23,0x0D); jr(0x20,'dbyte'); e(0x10,0); fix.append(('jr',len(code)-1,'dline')); jp('prompt')
@@ -43,10 +44,11 @@ L('nibconv'); e(0xFE,0x61); jr(0x38,'gn1'); e(0xD6,0x20)
 L('gn1'); e(0xD6,0x30,0xFE,0x0A,0xD8,0xD6,0x07,0xE6,0x0F,0xC9)
 L('gethex2'); call('getnib'); e(0xCB,0x27,0xCB,0x27,0xCB,0x27,0xCB,0x27,0x47); call('getnib'); e(0xB0,0xC9)
 L('gethex4'); call('gethex2'); e(0x67); call('gethex2'); e(0x6F,0xC9)
-L('msg'); code+=b"\r\nGOLD EAGLE MONITOR V4\r\nD=addr dump E=addr enter .=end G=addr go T=RAM test\r\n\x00"
+L('msg'); code+=b"\r\nGOLD EAGLE MONITOR V5\r\ngithub.com/Kris-Sekula/comrex-gold-eagle-sbc\r\ntype ? for commands\r\n\x00"
+L('helpmsg'); code+=b"\r\nD<addr> dump 256 bytes\r\nE<addr> enter hex bytes, . or CR ends\r\nG<addr> go\r\nT RAM test 1000-1DFF\r\n? this list\r\n\x00"
 for kind,pos,name in fix:
     if kind=='jr': code[pos]=(labels[name]-(pos+1))&0xFF
     else: code[pos]=labels[name]&0xFF; code[pos+1]=labels[name]>>8
 img=bytes(code)+b'\xFF'*(2048-len(code))
-open('gold-eagle-monitor-v4.bin','wb').write(img)
+open('monitor.bin','wb').write(img)
 print({k:hex(v) for k,v in labels.items()}, 'size', len(code))

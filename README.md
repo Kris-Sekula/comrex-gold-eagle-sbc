@@ -111,19 +111,21 @@ TBRE. Commands are case-insensitive and may be CR-terminated:
 | `E<addr> <bytes...>` | Enter hex bytes; end with `.` or CR |
 | `G<addr>` | Jump to addr |
 | `T` | RAM test 1000–1DFFh (AA/55 patterns), prints error count |
+| `?` | Print command list |
 
 Example:
 
 ```
-GOLD EAGLE MONITOR V4
-D=addr dump E=addr enter .=end G=addr go T=RAM test
+GOLD EAGLE MONITOR V5
+github.com/Kris-Sekula/comrex-gold-eagle-sbc
+type ? for commands
 >E1100 3E 55 32 00 70 76
 >G1100U
 ```
 
 Bench status: dump, enter, go and RAM test all proven on hardware
-(RAM test repeatedly 0000 errors); v4's CR-terminated enter is the only
-change since the fully proven v3.
+(RAM test repeatedly 0000 errors); v4's CR-terminated enter and v5's banner URL / `?` help are the only
+changes since the fully proven v3.
 
 ## Still unknown / for whoever continues
 
