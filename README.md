@@ -53,7 +53,11 @@ Note the block size is set by the decoder (A12–A15 → 4 KiB blocks), not
 by the device: the 4 KiB RAM fills its block exactly, while the 2 KiB
 2716 only decodes A0–A10, so A11 is ignored and the ROM image repeats at
 0800h (dump 0800h and you get the same bytes as 0000h). The monitor lives
-in the low copy.
+in the low copy. U16 pin 21 is tied to VCC (2716 VPP read mode, verified
+by continuity). Optional modification: cut U16-21 from VCC and wire it to
+CPU A11 (Z80 pin 1) to run a 2732 with the full 4 KiB ROM block — after
+that change a 2716 no longer has its VPP pin at VCC, so treat the socket
+as 2732-only (or fit a changeover jumper).
 
 UART details: DR (U11-19) is inverted by U1 into CPU /INT — original
 firmware was RX-interrupt-driven. UART master reset (U11-21) is the
