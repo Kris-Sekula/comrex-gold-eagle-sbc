@@ -40,7 +40,7 @@ accesses to the UART blocks.
 
 | Block | Function |
 |-------|----------|
-| 0000–0FFFh | ROM (2716 at 0000h) |
+| 0000–0FFFh | ROM block: 2716 (2 KiB) at 0000h, aliased again at 0800h |
 | 1000–1FFFh | RAM (Z6132, 4 KiB) |
 | 2000–5FFFh | Unknown (decoder outputs not yet traced) |
 | 6000–6FFFh | UART RX data read (RRD + DRR: read clears DR) |
@@ -48,6 +48,12 @@ accesses to the UART blocks.
 | 8000–8FFFh | Status read via U12 (TBRE = bit D2) |
 | 9000–9FFFh | U13 buffer (second status/input read, partly mapped) |
 | A000–FFFFh | Unknown (decoder outputs not yet traced) |
+
+Note the block size is set by the decoder (A12–A15 → 4 KiB blocks), not
+by the device: the 4 KiB RAM fills its block exactly, while the 2 KiB
+2716 only decodes A0–A10, so A11 is ignored and the ROM image repeats at
+0800h (dump 0800h and you get the same bytes as 0000h). The monitor lives
+in the low copy.
 
 UART details: DR (U11-19) is inverted by U1 into CPU /INT — original
 firmware was RX-interrupt-driven. UART master reset (U11-21) is the
