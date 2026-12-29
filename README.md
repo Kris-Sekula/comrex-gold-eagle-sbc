@@ -8,6 +8,8 @@ EPROM reading all 00h — original firmware effectively absent — so it was
 reverse engineered from continuity checks and bench tests and converted into
 a small standalone Z80 single-board computer.
 
+![Gold Eagle SBC with USB-TTL adapter](SBC_with_TTL_USB.jpg)
+
 ## Hardware summary
 
 | Ref | Part | Role |
